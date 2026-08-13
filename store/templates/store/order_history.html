@@ -1,0 +1,47 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Order History | Clothify{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 2.5rem; padding-bottom: 5rem;">
+    <h1 style="font-size: 2rem; font-weight: 800; margin-bottom: 2rem; display: flex; align-items: center; gap: 0.75rem;">
+        <i class="fa-solid fa-clock-rotate-left" style="color: var(--primary);"></i> Order History & Status
+    </h1>
+
+    {% if orders %}
+    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+        {% for order in orders %}
+        <div class="glass-panel" style="padding: 1.5rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.5rem;">
+            <div>
+                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem;">
+                    <span style="font-size: 1.2rem; font-weight: 800; color: #fff;">Order #{{ order.order_id|slice:":8" }}</span>
+                    <span class="status-badge status-{{ order.status|lower }}">{{ order.status }}</span>
+                </div>
+                <p style="font-size: 0.85rem; color: var(--text-muted);">
+                    Placed on {{ order.created_at|date:"M d, Y, h:i A" }} • {{ order.items.count }} item(s)
+                </p>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 2rem;">
+                <div style="text-align: right;">
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">Total Paid</div>
+                    <div style="font-size: 1.3rem; font-weight: 800; color: var(--primary);">${{ order.total_amount }}</div>
+                </div>
+
+                <a href="{% url 'order_detail' order.order_id %}" class="btn btn-secondary" style="padding: 0.6rem 1.25rem;">
+                    <i class="fa-solid fa-receipt"></i> View Tracking & Invoice
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="glass-panel" style="padding: 4rem; text-align: center;">
+        <i class="fa-solid fa-box-open" style="font-size: 3.5rem; color: var(--text-muted); margin-bottom: 1rem;"></i>
+        <h2>No Previous Orders</h2>
+        <p style="color: var(--text-muted); margin-top: 0.5rem;">You haven't placed any fashion orders yet.</p>
+        <a href="{% url 'index' %}" class="btn btn-primary" style="margin-top: 1.5rem;">Start Shopping</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

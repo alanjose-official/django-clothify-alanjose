@@ -1,0 +1,48 @@
+{% load static %}
+<header class="header">
+    <div class="container nav-container">
+        <a href="{% url 'index' %}" class="logo">
+            <i class="fa-solid fa-shirt"></i> Clothify
+            <span class="logo-badge">Fashion</span>
+        </a>
+
+        <ul class="nav-links">
+            <li><a href="{% url 'index' %}" class="nav-link"><i class="fa-solid fa-house"></i> Shop</a></li>
+            {% if user.is_authenticated %}
+                <li><a href="{% url 'order_history' %}" class="nav-link"><i class="fa-solid fa-box-archive"></i> Orders</a></li>
+                {% if user.is_staff or user.is_superuser %}
+                    <li><a href="{% url 'admin_dashboard' %}" class="nav-link" style="color: #ec4899; font-weight: 700;"><i class="fa-solid fa-chart-line"></i> Admin Panel</a></li>
+                    <li><a href="{% url 'admin_products' %}" class="nav-link"><i class="fa-solid fa-boxes-stacked"></i> Inventory</a></li>
+                {% endif %}
+            {% endif %}
+        </ul>
+
+        <div class="user-menu">
+            <a href="{% url 'cart' %}" class="cart-icon-btn" title="View Shopping Cart">
+                <i class="fa-solid fa-bag-shopping" style="font-size: 1.2rem; color: #fff;"></i>
+                {% if global_cart_count > 0 %}
+                <span class="badge-count">{{ global_cart_count }}</span>
+                {% endif %}
+            </a>
+
+            {% if user.is_authenticated %}
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted);">
+                        <i class="fa-solid fa-user-circle" style="color: var(--primary);"></i> {{ user.username }}
+                        {% if user.is_staff %}<span style="color: var(--accent); font-weight: 800;">[Admin]</span>{% endif %}
+                    </span>
+                    <a href="{% url 'logout' %}" class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">
+                        <i class="fa-solid fa-right-from-bracket"></i> Logout
+                    </a>
+                </div>
+            {% else %}
+                <div style="display: flex; gap: 0.5rem;">
+                    <a href="{% url 'login' %}" class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">Login</a>
+                    <a href="{% url 'demo_login' 'admin' %}" class="btn btn-primary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem; background: linear-gradient(135deg, #ec4899, #8b5cf6);">
+                        <i class="fa-solid fa-user-shield"></i> Admin Demo
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</header>

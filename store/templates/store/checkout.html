@@ -1,0 +1,128 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Checkout | Clothify{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 2.5rem; padding-bottom: 5rem;">
+    <h1 style="font-size: 2rem; font-weight: 800; margin-bottom: 2rem; display: flex; align-items: center; gap: 0.75rem;">
+        <i class="fa-solid fa-lock" style="color: var(--success);"></i> Secure Order Checkout
+    </h1>
+
+    <form method="POST" action="{% url 'process_payment' %}">
+        {% csrf_token %}
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+            
+            <!-- Shipping & Payment Form -->
+            <div style="display: flex; flex-direction: column; gap: 2rem;">
+                <div class="glass-panel" style="padding: 2rem;">
+                    <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem;">
+                        1. Shipping Address & Contact
+                    </h3>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" name="full_name" class="form-input" value="Alan Jose P" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" name="email" class="form-input" value="{{ user.email|default:'alan.jose@clothify.com' }}" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Street Shipping Address</label>
+                        <input type="text" name="address" class="form-input" value="123 Fashion Avenue, Suite 4B" required>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label class="form-label">City</label>
+                            <input type="text" name="city" class="form-input" value="Kochi" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Postal / Zip Code</label>
+                            <input type="text" name="postal_code" class="form-input" value="682001" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-panel" style="padding: 2rem;">
+                    <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem;">
+                        2. Payment Method
+                    </h3>
+
+                    <div style="display: flex; flex-direction: column; gap: 1rem;">
+                        <label style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: rgba(0,0,0,0.3); border-radius: var(--radius-sm); border: 1px solid var(--border-color); cursor: pointer;">
+                            <input type="radio" name="payment_method" value="Card" checked>
+                            <i class="fa-regular fa-credit-card" style="font-size: 1.4rem; color: var(--primary);"></i>
+                            <div>
+                                <strong style="display: block;">Credit / Debit Card</strong>
+                                <span style="font-size: 0.8rem; color: var(--text-muted);">Visa, MasterCard, American Express</span>
+                            </div>
+                        </label>
+
+                        <label style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: rgba(0,0,0,0.3); border-radius: var(--radius-sm); border: 1px solid var(--border-color); cursor: pointer;">
+                            <input type="radio" name="payment_method" value="UPI">
+                            <i class="fa-solid fa-qrcode" style="font-size: 1.4rem; color: var(--accent);"></i>
+                            <div>
+                                <strong style="display: block;">Instant UPI Payment</strong>
+                                <span style="font-size: 0.8rem; color: var(--text-muted);">Google Pay, PhonePe, Paytm</span>
+                            </div>
+                        </label>
+
+                        <label style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: rgba(0,0,0,0.3); border-radius: var(--radius-sm); border: 1px solid var(--border-color); cursor: pointer;">
+                            <input type="radio" name="payment_method" value="PayPal">
+                            <i class="fa-brands fa-paypal" style="font-size: 1.4rem; color: #3b82f6;"></i>
+                            <div>
+                                <strong style="display: block;">PayPal Express</strong>
+                                <span style="font-size: 0.8rem; color: var(--text-muted);">Fast international payment</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary -->
+            <div class="glass-panel" style="padding: 2rem; height: fit-content;">
+                <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1.25rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem;">
+                    Order Summary
+                </h3>
+
+                <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.5rem; max-height: 250px; overflow-y: auto; padding-right: 0.5rem;">
+                    {% for item in cart_items %}
+                    <div style="display: flex; justify-content: space-between; font-size: 0.9rem;">
+                        <div>
+                            <span>{{ item.product.name }}</span>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">Qty: {{ item.quantity }} | Size: {{ item.selected_size }}</div>
+                        </div>
+                        <span style="font-weight: 700;">${{ item.get_cost }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div style="border-top: 1px solid var(--border-color); padding-top: 1rem;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; color: var(--text-muted);">
+                        <span>Subtotal</span>
+                        <span>${{ subtotal }}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 1rem; color: var(--text-muted);">
+                        <span>Shipping</span>
+                        <span>${{ shipping }}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; font-size: 1.3rem; font-weight: 800; color: #fff;">
+                        <span>Total Due</span>
+                        <span style="color: var(--primary);">${{ grand_total }}</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 2rem; padding: 1rem; font-size: 1rem;">
+                    <i class="fa-solid fa-lock"></i> Pay & Complete Order
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

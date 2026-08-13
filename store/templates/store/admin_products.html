@@ -1,0 +1,82 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Product Management | Admin Clothify{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 2.5rem; padding-bottom: 5rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <div>
+            <h1 style="font-size: 2rem; font-weight: 800; display: flex; align-items: center; gap: 0.75rem;">
+                <i class="fa-solid fa-boxes-stacked" style="color: var(--primary);"></i> Clothing Product Management
+            </h1>
+            <p style="color: var(--text-muted);">Manage product listings, inventory levels, and prices</p>
+        </div>
+
+        <a href="{% url 'product_create' %}" class="btn btn-primary">
+            <i class="fa-solid fa-plus"></i> Add New Product
+        </a>
+    </div>
+
+    <div class="glass-panel" style="padding: 1.5rem;">
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
+                <thead>
+                    <tr style="border-bottom: 1px solid var(--border-color); color: var(--text-muted);">
+                        <th style="padding: 0.75rem 1rem;">Item</th>
+                        <th style="padding: 0.75rem 1rem;">Category</th>
+                        <th style="padding: 0.75rem 1rem;">Price</th>
+                        <th style="padding: 0.75rem 1rem;">Stock Status</th>
+                        <th style="padding: 0.75rem 1rem;">Featured</th>
+                        <th style="padding: 0.75rem 1rem; text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                        <td style="padding: 1rem; display: flex; align-items: center; gap: 1rem;">
+                            <img src="{{ product.image_url }}" alt="{{ product.name }}" style="width: 48px; height: 55px; object-fit: cover; border-radius: 6px;" onerror="this.src='https://images.unsplash.com/photo-1523381210434-271e8be1f52b?w=600'">
+                            <div>
+                                <strong style="display: block; font-size: 0.95rem; color: #fff;">{{ product.name }}</strong>
+                                <span style="font-size: 0.75rem; color: var(--text-muted);">Sizes: {{ product.sizes }}</span>
+                            </div>
+                        </td>
+                        <td style="padding: 1rem;">
+                            <span class="pill-btn" style="padding: 0.2rem 0.6rem; font-size: 0.75rem;">{{ product.category.name }}</span>
+                        </td>
+                        <td style="padding: 1rem; font-weight: 800; color: #fff;">
+                            ${{ product.price }}
+                        </td>
+                        <td style="padding: 1rem;">
+                            {% if product.stock < 5 %}
+                                <span class="stock-tag low-stock" style="position: static;"><i class="fa-solid fa-triangle-exclamation"></i> {{ product.stock }} left</span>
+                            {% else %}
+                                <span class="stock-tag in-stock" style="position: static;"><i class="fa-solid fa-check"></i> {{ product.stock }} units</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 1rem;">
+                            {% if product.is_featured %}
+                                <span style="color: var(--accent); font-weight: 700;"><i class="fa-solid fa-star"></i> Featured</span>
+                            {% else %}
+                                <span style="color: var(--text-muted);">-</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 1rem; text-align: right;">
+                            <a href="{% url 'product_edit' product.id %}" class="btn btn-secondary" style="padding: 0.3rem 0.7rem; font-size: 0.8rem;">
+                                <i class="fa-solid fa-pen-to-square"></i> Edit
+                            </a>
+                            <a href="{% url 'product_delete' product.id %}" class="btn btn-danger" style="padding: 0.3rem 0.7rem; font-size: 0.8rem; margin-left: 0.4rem;">
+                                <i class="fa-solid fa-trash"></i> Delete
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" style="padding: 2rem; text-align: center; color: var(--text-muted);">No products found in inventory.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
